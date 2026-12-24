@@ -4,7 +4,7 @@
      Time Machine discover the "backups" share automatically.
      Copied from the Raspberry Pi Time Machine recipe. -->
 <service-group>
-  <name replace-wildcards="yes">%h</name>
+  <name>Time Capsule</name>
   <service>
     <type>_smb._tcp</type>
     <port>445</port>

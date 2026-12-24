@@ -3,9 +3,9 @@
 # Debian ships the same Samba 4.22 build for amd64 and arm64, so this builds
 # on a Raspberry Pi 4/5 as well as x86 hosts.
 
-FROM denoland/deno:bin-2.9.10 AS deno
+FROM docker.io/denoland/deno:bin-2.9.10 AS deno
 
-FROM debian:trixie-slim
+FROM docker.io/library/debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TM_USER=timemachine \
