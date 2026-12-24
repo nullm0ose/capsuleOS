@@ -1,0 +1,8 @@
+{
+  "tasks": {
+    "start": "deno run --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run=smbstatus,df,ps,findmnt main.ts"
+  },
+  "compilerOptions": {
+    "strict": true
+  }
+}

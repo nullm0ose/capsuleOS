@@ -1,0 +1,29 @@
+# Local development Compose file: builds the image from this folder.
+# For Portainer, use portainer-stack.yml instead (it pulls an image).
+# CapsuleOS
+# Host networking is required so Avahi's mDNS/Bonjour announcements reach the LAN
+# and Macs can discover the Time Capsule. (macvlan also works.)
+services:
+  timecapsule:
+    build: .
+    image: capsuleos:dev
+    container_name: capsuleos
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      # Required on first start. Change it, or use a .env file (see .env.example).
+      TM_PASSWORD: ${TM_PASSWORD:-changeme}
+      TM_USER: ${TM_USER:-timemachine}
+      WEB_PORT: ${WEB_PORT:-8080}
+      # Optional: name shown in Finder. Defaults to the host's hostname.
+      AVAHI_HOSTNAME: ${AVAHI_HOSTNAME:-}
+      TZ: ${TZ:-America/Los_Angeles}
+    volumes:
+      # Named volume (default). Swap for a bind mount to put backups on a real drive:
+      #   - /mnt/usb-backup:/mnt/timemachine
+      - timemachine-data:/mnt/timemachine
+    # Samba and Avahi need to manage sockets and users; running as root inside
+    # the container keeps the scaffold simple.
+
+volumes:
+  timemachine-data:
