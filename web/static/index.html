@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CapsuleOS</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" class="logo" />
+      <div>
+        <h1>CapsuleOS</h1>
+        <p class="muted" id="subtitle">Time Machine backups, shows up on your Mac as a Time Capsule</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill" id="live-pill"><span class="dot"></span><span id="live-text">Connecting</span></span>
+      <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <div class="drive-warning" id="drive-warning" role="alert" hidden>
+    <strong>No drive is attached.</strong> You can finish setup, but you won't be able to perform any backups until a drive is attached.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-tab="devices" aria-selected="false">Devices <span class="tab-count" id="tab-devices-count">0</span></button>
+    <button class="tab" role="tab" data-tab="backups" aria-selected="false">Backups</button>
+    <button class="tab" role="tab" data-tab="setup" aria-selected="false">Setup</button>
+    <button class="btn connect-btn" id="connect-btn" type="button" aria-haspopup="dialog">Connect a Mac</button>
+  </nav>
+
+  <dialog class="connect-dialog" id="connect-dialog" aria-labelledby="connect-title">
+    <div class="card-head"><h2 id="connect-title">Connect a Mac</h2><button class="icon-btn" id="connect-close" type="button" aria-label="Close">✕</button></div>
+    <dl class="stats conn">
+      <div><dt>Server</dt><dd><code id="smb-url">smb://…/backups</code></dd></div>
+      <div><dt>Share</dt><dd><code>backups</code></dd></div>
+      <div><dt>Username</dt><dd><code id="tm-user">timemachine</code></dd></div>
+      <div><dt>Password</dt><dd class="muted">whatever <code>TM_PASSWORD</code> is set to</dd></div>
+    </dl>
+    <p class="muted small">In Finder use Go → Connect to Server, or pick the disk in Time Machine settings once it shows up.</p>
+  </dialog>
+
+  <main>
+    <section class="grid tab-panel" data-panel="overview">
+      <article class="card disk-card">
+        <div class="card-head">
+          <h2>Disk space</h2>
+          <span class="muted small" id="disk-path">/mnt/timemachine</span>
+        </div>
+        <div class="disk-body">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="ring-label">
+              <div class="ring-pct" id="used-pct">–</div>
+              <div class="muted small">used</div>
+            </div>
+          </div>
+          <dl class="stats">
+            <div><dt>Used</dt><dd id="used-bytes">–</dd></div>
+            <div><dt>Free</dt><dd id="free-bytes">–</dd></div>
+            <div><dt>Total</dt><dd id="total-bytes">–</dd></div>
+            <div><dt>Filesystem</dt><dd id="fs-type">–</dd></div>
+          </dl>
+        </div>
+        <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
+        <p class="muted small" id="disk-note"></p>
+        <div class="kv last-backup" id="last-backup" hidden><span class="muted">Last backup</span><span id="last-backup-value">–</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Services</h2><span class="muted small" id="uptime"></span></div>
+        <ul class="svc-list">
+          <li><span class="svc-dot" id="svc-smbd"></span><div><strong>File sharing</strong><span class="muted small">Lets your Mac connect to the backup drive</span></div></li>
+          <li><span class="svc-dot" id="svc-nmbd"></span><div><strong>Network name</strong><span class="muted small">Helps older Macs find this backup drive</span></div></li>
+          <li><span class="svc-dot" id="svc-avahi"></span><div><strong>Mac discovery</strong><span class="muted small">Makes this show up in Finder as a Time Capsule</span></div></li>
+        </ul>
+        <div class="kv"><span class="muted">Connected Macs</span><span id="smb-sessions">–</span></div>
+        <div class="kv"><span class="muted">Using backups share</span><span id="smb-backups">–</span></div>
+      </article>
+
+    </section>
+
+    <section class="grid tab-panel" data-panel="setup" hidden>
+      <article class="card setup-card wide">
+        <div class="card-head"><h2>Volume setup</h2><span class="badge" id="volume-badge">Unknown</span></div>
+        <p class="muted">Prepares the <code>backups</code> share on the attached Docker volume or bind mount. Safe to run more than once.</p>
+        <button class="btn primary" id="setup-btn">Set up volume</button>
+        <ol class="steps" id="setup-steps" hidden></ol>
+      </article>
+
+    </section>
+
+    <section class="grid tab-panel" data-panel="devices" hidden>
+      <article class="card">
+        <div class="card-head"><h2>Connected devices</h2><span class="badge" id="clients-badge">0 connected</span></div>
+        <div id="clients-empty" class="empty muted">No devices connected.</div>
+        <ul class="clients" id="clients-list" hidden></ul>
+      </article>
+
+      <details class="card fold">
+        <summary><h2>Recent activity</h2><span class="muted small">connects and drops</span></summary>
+        <div id="activity-empty" class="empty muted">No connection activity yet.</div>
+        <ul class="activity" id="activity-list" hidden></ul>
+      </details>
+
+    </section>
+
+    <section class="grid tab-panel" data-panel="backups" hidden>
+      <article class="card wide">
+        <div class="card-head"><h2>Backups on this volume</h2><button class="btn ghost" id="refresh-backups">Refresh</button></div>
+        <table class="table" id="backups-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Modified</th></tr></thead>
+          <tbody><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+  <footer class="muted small">CapsuleOS · backups are stored on the attached drive</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

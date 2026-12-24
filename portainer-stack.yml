@@ -1,0 +1,38 @@
+# CapsuleOS - Portainer stack
+#
+# Paste this into Portainer: Stacks -> Add stack -> Web editor.
+# It pulls a prebuilt image and does not build anything, so it works from
+# Portainer's editor without a copy of this repository.
+#
+# The image is NOT published yet. Publishing to GitHub Container Registry
+# (ghcr.io) is planned. Until then, build it on the host first:
+#   docker build -t capsuleos:dev .
+# and change "image:" below to capsuleos:dev, or load the image onto
+# the host. Once published, replace OWNER with the GitHub owner.
+#
+# Environment variables can be set here or in Portainer's stack
+# "Environment variables" section.
+
+services:
+  timecapsule:
+    image: ghcr.io/OWNER/capsuleos:latest
+    container_name: capsuleos
+    # Required for Avahi/Bonjour: mDNS multicast does not cross Docker's
+    # default bridge network, so Macs would not discover the Time Capsule.
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TM_PASSWORD: ${TM_PASSWORD:?set the Time Machine password}
+      TM_USER: ${TM_USER:-timemachine}
+      WEB_PORT: ${WEB_PORT:-8080}
+      # Optional name shown in Finder. Defaults to the host's hostname.
+      AVAHI_HOSTNAME: ${AVAHI_HOSTNAME:-}
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Named volume (default):
+      - timemachine-data:/mnt/timemachine
+      # Or use a real drive instead, by replacing the line above with:
+      # - /mnt/usb-backup:/mnt/timemachine
+
+volumes:
+  timemachine-data:
